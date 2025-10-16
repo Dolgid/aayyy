@@ -1,0 +1,67 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Enter password</title>
+  <style>
+    body { font-family: system-ui, Arial; text-align:center; margin-top:80px; }
+    #msg { color: red; height:1.2em; }
+    input { padding:8px; font-size:16px; }
+    button { padding:8px 12px; font-size:16px; margin-left:8px; }
+  </style>
+</head>
+<body>
+  <h1>&nbsp;</h1>
+  <p>Enter the password to continue.</p>
+
+  <input id="pw" type="password" placeholder="Password" aria-label="Password">
+  <button id="go">Submit</button>
+  <p id="msg" aria-live="polite"></p>
+
+  <script>
+    // ===== Customize these =====
+    const REDIRECT_TO = "protected.html";      // target page (relative URL)
+    // Option A: plain text password (visible in source)
+    // const CORRECT = "letmein";
+    //
+    // Option B: Base64-obfuscated password (slightly less obvious)
+    // const CORRECT = atob("bGV0bWVpbg=="); // "letmein"
+    //
+    // Choose one of the two lines above and remove the other.
+    // =======================================================
+    const CORRECT = "sunrise"; // default example password: "letmein"
+
+    const KEY = 'auth-github-pages-demo'; // sessionStorage key
+
+    const pwInput = document.getElementById('pw');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('go');
+
+    btn.addEventListener('click', tryLogin);
+    pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
+
+    function tryLogin() {
+      const v = (pwInput.value || '').trim();
+      if (!v) {
+        msg.textContent = "Please enter a password.";
+        return;
+      }
+      if (v === CORRECT) {
+        // mark session as authorized and redirect
+        try { sessionStorage.setItem(KEY, '1'); } catch(e) {/*ignore*/}
+        window.location.href = REDIRECT_TO;
+      } else {
+        msg.textContent = "Incorrect password.";
+      }
+    }
+
+    // If already authorized in this browser session, go straight to protected page
+    try {
+      if (sessionStorage.getItem(KEY) === '1') {
+        window.location.href = REDIRECT_TO;
+      }
+    } catch(e) { /* ignore sessionStorage errors */ }
+  </script>
+</body>
+</html>
